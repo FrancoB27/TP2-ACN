@@ -1,0 +1,903 @@
+\documentclass[12pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage{geometry}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{xcolor}
+
+\geometry{
+    top=2.5cm,
+    bottom=2.5cm,
+    left=3cm,
+    right=3cm
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.7em}
+\onehalfspacing
+
+\renewcommand{\thesection}{\Roman{section}}
+
+\titleformat{\section}
+    {\normalfont\normalsize\bfseries}
+    {\thesection.}
+    {0.7em}
+    {}
+
+\titleformat{\subsection}
+    {\normalfont\normalsize\bfseries}
+    {}
+    {0pt}
+    {}
+
+\titlespacing*{\section}{0pt}{1.2em}{0.7em}
+\titlespacing*{\subsection}{0pt}{1em}{0.4em}
+
+\begin{document}
+
+\begin{center}
+    {\large\textbf{TRABAJO PRÁCTICO 2 -- OCTUBRE DE 2026}}\\[0.5em]
+    {\normalsize Facundo Arechaga, Franco Bergman, Timo Doeswijk, Juan Gonzalez Merlhe}\\[0.3em]
+    {\normalsize Aplicaciones Computacionales en Negocios}
+\end{center}
+
+\vspace{1em}
+
+\section{INTRODUCCIÓN Y MARCO TEÓRICO}
+
+La planificación de la producción constituye una actividad fundamental para las empresas manufactureras, dado que permite determinar anticipadamente cuánto producir, en qué momento hacerlo y qué cantidad conservar en inventario.
+
+En este trabajo se analiza el problema de planificación de una fábrica que produce cinco productos, identificados como A, B, C, D y E. El horizonte de planificación comprende 24 meses y para cada producto se dispone de una estimación mensual de la demanda. La decisión principal consiste en establecer la cantidad que debe fabricarse de cada producto en cada período, considerando las limitaciones operativas de la empresa.
+
+En el escenario inicial, cada producto posee una capacidad máxima de producción de 120 unidades mensuales y debe fabricarse en lotes de 10 unidades. Además, el depósito tiene una capacidad total de 900 unidades entre todos los productos y no existe inventario al comienzo del horizonte de planificación. El costo de producción es de \$370 por unidad, independientemente del producto y del mes en el que se fabrique.
+
+Para representar el problema se formula un modelo de programación lineal entera mixta. El modelo relaciona las decisiones de producción con la evolución mensual del inventario y establece como objetivo minimizar el costo total de fabricación, garantizando simultáneamente el cumplimiento de la demanda.
+
+Posteriormente, se analizan escenarios adicionales que incorporan una capacidad total de producción mensual, la posibilidad de tercerizar parte de la fabricación y la existencia de cantidades mínimas de tercerización. Finalmente, se estudia la capacidad mínima de almacenamiento necesaria para que el problema continúe siendo factible. Estos escenarios permiten evaluar cómo las distintas restricciones operativas afectan las decisiones y los costos de producción.
+
+\section{EJERCICIO 1 - MODELO DE PROGRAMACIÓN LINEAL ENTERA MIXTA}
+
+En el problema analizado, la producción solamente puede realizarse en múltiplos de 10 unidades. Por lo tanto, las cantidades permitidas para cada producto y mes pertenecen al conjunto:
+
+\[
+    x_{it}\in\{0,10,20,30,\ldots,120\}.
+\]
+
+Esta condición puede representarse mediante una variable entera que indique la cantidad de lotes fabricados. Si $y_{it}$ representa el número de lotes del producto $i$ en el mes $t$, la producción se define como:
+
+\[
+    x_{it}=10y_{it}
+    \qquad \forall i\in I,\;t\in T.
+\]
+
+con:
+
+\[
+    0\leq y_{it}\leq 12,
+    \qquad y_{it}\in\mathbb{Z},
+    \qquad \forall i\in I,\;t\in T.
+\]
+
+La restricción de balance de inventario relaciona el stock de un producto entre dos períodos consecutivos. Para cada producto $i$ y mes $t$, el inventario final se obtiene sumando al inventario inicial la producción realizada y restando la demanda del período:
+
+\[
+    s_{it}=s_{i,t-1}+x_{it}-d_{it}
+    \qquad \forall i\in I,\;t\in T.
+\]
+
+Esta ecuación garantiza la conservación de unidades dentro del sistema. Además, al imponer:
+
+\[
+    s_{it}\geq 0
+    \qquad \forall i\in I,\;t\in T,
+\]
+
+se evita la existencia de demanda insatisfecha. En consecuencia, toda la demanda debe ser atendida utilizando la producción del mes o el inventario acumulado durante períodos anteriores.
+
+Como al inicio de la planificación no existe inventario, se establece:
+
+\[
+    s_{i0}=0
+    \qquad \forall i\in I.
+\]
+
+En el escenario inicial, cada producto puede fabricarse hasta un máximo de 120 unidades por mes:
+
+\[
+    0\leq x_{it}\leq 120
+    \qquad \forall i\in I,\;t\in T.
+\]
+
+Por otra parte, el depósito puede almacenar como máximo 900 unidades entre todos los productos. Por lo tanto, la capacidad de almacenamiento se expresa como:
+
+\[
+    \sum_{i\in I}s_{it}\leq 900
+    \qquad \forall t\in T.
+\]
+
+Esta última restricción debe aplicarse a la suma de los inventarios, debido a que todos los productos utilizan el mismo depósito.
+
+La función objetivo representa el criterio utilizado para seleccionar la mejor solución factible. En este problema se busca minimizar el costo total de producción. Como el costo unitario es de \$370 para todos los productos y períodos, la función objetivo se expresa como:
+
+\[
+    \min \sum_{t\in T}\sum_{i\in I}370x_{it}.
+\]
+
+No se consideran costos de almacenamiento. Por este motivo, mantener inventario no genera un costo directo, aunque puede resultar necesario para cubrir demandas futuras superiores a la capacidad mensual de producción.
+
+Por lo tanto, el modelo final de programación lineal entera mixta es:
+
+\subsection*{CONJUNTOS}
+
+\[
+    I=\{A,B,C,D,E\},
+    \qquad
+    T=\{1,\ldots,24\},
+    \qquad
+    T_0=\{0,\ldots,24\}.
+\]
+
+El conjunto $T_0$ incluye el período inicial $0$, necesario para representar el stock inicial $s_{i0}$. El conjunto $T$ se utiliza para la producción y la demanda, mientras que $T_0$ se utiliza para el stock.
+
+\subsection*{PARÁMETROS}
+
+\begin{description}[leftmargin=2.5cm,style=nextline]
+    \item[$d_{it}$] Demanda del producto $i$ en el mes $t$.
+    \item[$c=370$] Costo por unidad producida.
+\end{description}
+
+\subsection*{VARIABLES DE DECISIÓN}
+
+\begin{description}[leftmargin=2.5cm,style=nextline]
+    \item[$x_{it}$] Cantidad de unidades del producto $i$ fabricadas en el mes $t$.
+    \item[$s_{it}$] Stock del producto $i$ al final del mes $t$.
+    \item[$y_{it}$] Cantidad de lotes de 10 unidades del producto $i$ fabricados en el mes $t$.
+\end{description}
+
+\subsection*{FUNCIÓN OBJETIVO}
+
+\[
+    \min \quad \sum_{t\in T}\sum_{i\in I}370x_{it}
+\]
+
+\textbf{sujeto a:}
+
+\begin{align}
+    s_{it}
+    &=s_{i,t-1}+x_{it}-d_{it}
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    x_{it}
+    &=10y_{it}
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    0\leq y_{it}
+    &\leq 12
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    y_{it}
+    &\in\mathbb{Z}_{\geq 0}
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    \sum_{i\in I}s_{it}
+    &\leq 900
+    && \forall t\in T,
+    \\[4pt]
+    s_{it}
+    &\geq 0
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    s_{i0}
+    &=0
+    && \forall i\in I.
+\end{align}
+
+Una solución es factible cuando satisface simultáneamente todas las restricciones del modelo. En este caso, debe cumplir la demanda de todos los productos, respetar las capacidades de producción y almacenamiento, mantener inventarios no negativos y producir únicamente en lotes de 10 unidades.
+
+Una solución óptima es aquella que, además de ser factible, alcanza el menor costo total posible. Para obtenerla se utiliza un programa de optimización, que evalúa las combinaciones posibles de producción e inventario hasta encontrar una solución que minimice la función objetivo.
+
+\subsection*{SOLUCIÓN}
+
+El modelo fue implementado en ZIMPL y resuelto mediante SCIP. El programa encontró una solución óptima con una brecha de optimalidad del $0\%$. El valor mínimo de la función objetivo es:
+
+\[
+    Z^*=\$\,2.904.500.
+\]
+
+Como el costo de producción es de \$370 por unidad, este resultado corresponde a una producción total de 7.850 unidades durante los 24 meses. La producción total por producto es la siguiente:
+
+\begin{center}
+\begin{tabular}{c|r}
+    \textbf{Producto} & \textbf{Producción total} \\
+    \hline
+    A & 1.850 \\
+    B & 2.280 \\
+    C & 930 \\
+    D & 1.140 \\
+    E & 1.650 \\
+    \hline
+    \textbf{Total} & \textbf{7.850}
+\end{tabular}
+\end{center}
+
+La solución satisface la demanda completa de todos los productos y finaliza el horizonte sin inventario remanente. En la solución entregada, el stock total máximo es de 900 unidades en el mes 17 (mayo de 2028), por lo que en ese período se utiliza la totalidad de la capacidad disponible del depósito. SCIP certificó la optimalidad de la solución con una brecha del $0\%$.
+
+\section{EJERCICIO 2 - LÍMITE DE PRODUCCIÓN}
+
+Ahora suponemos que tenemos un límite de producción de 300 unidades entre todos los productos por mes. 
+Para este caso mantenemos el mismo modelo, pero agregamos la restricción:
+
+\[
+    \sum_{i\in I}x_{it}\leq 300
+    \qquad \forall t\in T.
+\]
+
+La suma de las cantidades producidas de todos los productos tiene que ser menor o igual a 300 para todos los meses.
+
+Entonces, el modelo de programación lineal entera mixta con un límite de producción quedaría de la siguiente manera:
+
+\subsection*{CONJUNTOS}
+
+\[
+    I=\{A,B,C,D,E\},
+    \qquad
+    T=\{1,\ldots,24\},
+    \qquad
+    T_0=\{0,\ldots,24\}.
+\]
+
+\subsection*{PARÁMETROS}
+
+\begin{description}[leftmargin=2.5cm,style=nextline]
+    \item[$d_{it}$] Demanda del producto $i$ en el mes $t$.
+    \item[$c=370$] Costo por unidad producida.
+\end{description}
+
+\subsection*{VARIABLES DE DECISIÓN}
+
+\begin{description}[leftmargin=2.5cm,style=nextline]
+    \item[$x_{it}$] Cantidad de unidades del producto $i$ fabricadas en el mes $t$.
+    \item[$s_{it}$] Stock del producto $i$ al final del mes $t$.
+    \item[$y_{it}$] Cantidad de lotes de 10 unidades del producto $i$ fabricados en el mes $t$.
+\end{description}
+
+\subsection*{FUNCIÓN OBJETIVO}
+
+\[
+    \min \quad \sum_{t\in T}\sum_{i\in I}370x_{it}
+\]
+
+\textbf{sujeto a:}
+
+\setcounter{equation}{0} % <-- Reinicia el contador de ecuaciones a 0 (la primera será 1)
+\begin{align}
+    s_{it}
+    &=s_{i,t-1}+x_{it}-d_{it}
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    x_{it}
+    &=10y_{it}
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    0\leq y_{it}
+    &\leq 12
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    y_{it}
+    &\in\mathbb{Z}_{\geq 0}
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    \sum_{i\in I}s_{it}
+    &\leq 900
+    && \forall t\in T,
+    \\[4pt]
+    s_{it}
+    &\geq 0
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    s_{i0}
+    &=0
+    && \forall i\in I,
+    \\[4pt]
+    \sum_{i\in I}x_{it}
+    &\leq 300
+    && \forall t\in T, \quad {\color{black}\leftarrow \text{\textbf{¡Nueva!}}}
+\end{align}
+
+\subsection*{SOLUCIÓN}
+
+Al resolver el modelo mediante SCIP se determinó que el problema es infactible. La capacidad máxima de producción propia durante todo el horizonte es:
+
+\[
+    300\text{ unidades/mes}\times 24\text{ meses}=7.200\text{ unidades}.
+\]
+
+Sin embargo, la demanda total de los cinco productos es de 7.850 unidades. Por lo tanto, aun utilizando completamente la capacidad disponible, existiría un faltante mínimo de:
+
+\[
+    7.850-7.200=650\text{ unidades}.
+\]
+
+El almacenamiento permite anticipar producción para cubrir demandas futuras, pero no aumenta la cantidad total que puede fabricarse. En consecuencia, con un límite de 300 unidades mensuales y sin posibilidad de tercerizar, no es posible satisfacer la demanda total. SCIP certificó la infactibilidad del modelo, por lo que no existe una solución ni un valor óptimo para la función objetivo en este escenario.
+
+\section{EJERCICIO 3 - TERCERIZACIÓN DE LA FABRICACIÓN}
+
+Para este caso suponemos que, además del límite de producción, tenemos la posibilidad de tercerizar la fabricación de hasta 200 unidades por mes, con un costo de \$540 por unidad.
+
+Agregamos la variable $z_{it}$ que representa la cantidad de unidades tercerizadas del producto $i$ en el mes $t$. Dicha variable queda sujeta a la siguiente restricción:
+
+\[
+    \sum_{i\in I}z_{it}\leq 200
+    \qquad \forall t\in T.
+\]
+
+La suma de las cantidades tercerizadas de todos los productos tiene que ser menor o igual a 200 para todos los meses.
+
+La condición de producción en lotes de 10 unidades se mantiene para la fabricación propia, representada por $x_{it}$. En este punto, la cantidad tercerizada $z_{it}$ puede tomar cualquier valor no negativo, respetando el límite total de 200 unidades por mes.
+
+Como tercerizar tiene su costo, la función objetivo también se modifica:
+
+\[
+    \min \sum_{t\in T}\sum_{i\in I}\left(370x_{it}+540z_{it}\right).
+\]
+
+La actualización del stock también se modifica:
+
+\[
+    s_{it}=s_{i,t-1}+x_{it}+z_{it}-d_{it}
+    \qquad \forall i\in I,\;t\in T.
+\]
+
+Entonces, el modelo de programación lineal entera mixta con un límite de producción y la posibilidad de tercerizar la fabricación quedaría de la siguiente manera:
+
+\subsection*{CONJUNTOS}
+
+\[
+    I=\{A,B,C,D,E\},
+    \qquad
+    T=\{1,\ldots,24\},
+    \qquad
+    T_0=\{0,\ldots,24\}.
+\]
+
+\subsection*{PARÁMETROS}
+
+\begin{description}[leftmargin=2.5cm,style=nextline]
+    \item[$d_{it}$] Demanda del producto $i$ en el mes $t$.
+    \item[$c=370$] Costo por unidad producida.
+    \item[$a=540$] Costo por unidad tercerizada. ${\quad\color{black}\leftarrow \text{\textbf{¡Nueva!}}}$
+\end{description}
+
+\subsection*{VARIABLES DE DECISIÓN}
+
+\begin{description}[leftmargin=2.5cm,style=nextline]
+    \item[$x_{it}$] Cantidad de unidades del producto $i$ fabricadas en el mes $t$.
+    \item[$s_{it}$] Stock del producto $i$ al final del mes $t$.
+    \item[$y_{it}$] Cantidad de lotes de 10 unidades del producto $i$ fabricados en el mes $t$.
+    \item[$z_{it}$] Cantidad de unidades tercerizadas del producto $i$ en el mes $t$ ${\quad\color{black}\leftarrow \text{\textbf{¡Nueva!}}}$
+\end{description}
+
+\subsection*{FUNCIÓN OBJETIVO}
+
+\[
+    \min \sum_{t\in T}\sum_{i\in I}\left(370x_{it}+540z_{it}\right). \quad{\color{black}\leftarrow \text{\textbf{¡Nueva!}}}
+\]
+
+\textbf{sujeto a:}
+
+\setcounter{equation}{0} % <-- Reinicia el contador de ecuaciones a 0 (la primera será 1)
+\begin{align}
+    s_{it}
+    &=s_{i,t-1}+x_{it}+z_{it}-d_{it}
+    && \forall i\in I,\;t\in T, \quad {\color{black}\leftarrow \text{\textbf{¡Nueva!}}}
+    \\[4pt]
+    x_{it}
+    &=10y_{it}
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    0\leq y_{it}
+    &\leq 12
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    y_{it}
+    &\in\mathbb{Z}_{\geq 0}
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    \sum_{i\in I}s_{it}
+    &\leq 900
+    && \forall t\in T,
+    \\[4pt]
+    s_{it}
+    &\geq 0
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    s_{i0}
+    &=0
+    && \forall i\in I,
+    \\[4pt]
+    \sum_{i\in I}x_{it}
+    &\leq 300
+    && \forall t\in T,
+    \\[4pt]
+    \sum_{i\in I}z_{it}
+    &\leq 200
+    && \forall t\in T, \quad {\color{black}\leftarrow \text{\textbf{¡Nueva!}}}
+    \\[4pt]
+    z_{it}
+    &\geq 0
+    && \forall i\in I,\;t\in T.
+\end{align}
+
+\subsection*{SOLUCIÓN}
+
+El modelo fue implementado en ZIMPL y resuelto mediante SCIP. La incorporación de la tercerización permite cubrir el faltante del ejercicio anterior y hace que el problema vuelva a ser factible. SCIP encontró una solución óptima con una brecha de optimalidad del $0\%$ y un costo total mínimo de:
+
+\[
+    Z^*=\$\,3.128.900.
+\]
+
+En la solución óptima se fabrican internamente 6.530 unidades y se tercerizan 1.320 unidades. De este modo, la producción total es de 7.850 unidades y se satisface completamente la demanda. La distribución por producto es la siguiente:
+
+\begin{center}
+\begin{tabular}{c|r|r|r}
+    \textbf{Producto} & \textbf{Producción propia} & \textbf{Tercerización} & \textbf{Total} \\
+    \hline
+    A & 1.730 & 120 & 1.850 \\
+    B & 2.270 & 10 & 2.280 \\
+    C & 410 & 520 & 930 \\
+    D & 560 & 580 & 1.140 \\
+    E & 1.560 & 90 & 1.650 \\
+    \hline
+    \textbf{Total} & \textbf{6.530} & \textbf{1.320} & \textbf{7.850}
+\end{tabular}
+\end{center}
+
+El costo de la solución puede verificarse de la siguiente manera:
+
+\[
+    6.530(370)+1.320(540)
+    =\$\,2.416.100+\$\,712.800
+    =\$\,3.128.900.
+\]
+
+El problema admite múltiples soluciones óptimas con el mismo costo, por lo que la distribución por producto y los meses indicados corresponden a la solución devuelta por SCIP. Lo que se mantiene en todas ellas es el costo y el total tercerizado. Como toda la demanda se cubre con producción propia (\$370) o tercerizada (\$540), el costo es $Z = 370 \cdot 7.850 + 170\cdot z_{total}$. Con $Z^* = \$3.128.900$ resulta $z_{total} = 1.320$ unidades en cualquier solución óptima.
+
+Cabe notar que se tercerizan 1.320 unidades y no las 650 del faltante calculado en el Ejercicio 2. Primero, la capacidad propia de los últimos meses no puede usarse para cubrir la demanda pico de los meses anteriores. Aun con depósito ilimitado se necesitarían tercerizar 1.080 unidades (costo \$3.088.100). Segundo, el límite de 900 unidades en el depósito impide adelantar toda la producción necesaria, lo que obliga a tercerizar 240 unidades adicionales.
+
+En la solución entregada, el límite mensual de 200 unidades tercerizadas se alcanza en los meses 7, 8, 19 y 20 (julio y agosto de 2027 y julio y agosto de 2028). Asimismo, el stock total llega a la capacidad máxima de 900 unidades en los meses 6, 17 y 18 (junio de 2027, mayo y junio de 2028). SCIP certificó la optimalidad de la solución con una brecha del $0\%$.
+
+\section{EJERCICIO 4 - LOTES MÍNIMOS DE TERCERIZACIÓN}
+
+En este escenario, en caso de tercerizar la fabricación de algún producto se deben solicitar al menos 20 unidades de ese producto en ese mes. 
+
+Extendemos nuestro modelo con una variable binaria que representará la decisión de tercerizar la producción del producto:
+
+\[
+    w_{it} = \left\{
+      \begin{array}{ll} 
+        1 & \text{si se terceriza la fabricación de } i \text{ en el mes } t \\ 
+        0  & \text{en caso contrario }  
+      \end{array} 
+    \right.
+    \qquad \forall i\in I,\;t\in T.
+\]
+
+Luego, establecemos nuestro lote mínimo de fabricación tercerizada en 20 para cada producto, en cada mes:
+
+\[
+    20w_{it}\leq
+    z_{it} \leq
+    200w_{it}
+    \qquad \forall i\in I,\;t\in T.
+\]
+
+La cota superior nos permite, además de restringir la cantidad de unidades tercerizadas de un único producto, evitar casos no deseados donde $w_{it}=0$ y $z_{it} > 0$ (hay producción tercerizada). De esta manera, si $w_{it} = 0$, ambas restricciones fuerzan $0 \le z_{it} \le 0 \implies z_{it} = 0$. Si $w_{it} = 1$, permiten $20 \le z_{it} \le 200$.
+
+Nuestro modelo queda de la siguiente manera:
+
+\subsection*{CONJUNTOS}
+
+\[
+    I=\{A,B,C,D,E\},
+    \qquad
+    T=\{1,\ldots,24\},
+    \qquad
+    T_0=\{0,\ldots,24\}.
+\]
+
+\subsection*{PARÁMETROS}
+
+\begin{description}[leftmargin=2.5cm,style=nextline]
+    \item[$d_{it}$] Demanda del producto $i$ en el mes $t$.
+    \item[$c=370$] Costo por unidad producida.
+    \item[$a=540$] Costo por unidad tercerizada. 
+\end{description}
+
+\subsection*{VARIABLES DE DECISIÓN}
+
+\begin{description}[leftmargin=2.5cm,style=nextline]
+    \item[$x_{it}$] Cantidad de unidades del producto $i$ fabricadas en el mes $t$.
+    \item[$s_{it}$] Stock del producto $i$ al final del mes $t$.
+    \item[$y_{it}$] Cantidad de lotes de 10 unidades del producto $i$ fabricados en el mes $t$.
+    \item[$z_{it}$] Cantidad de unidades tercerizadas del producto $i$ en el mes $t$.
+    \item[$w_{it}$] Si hay unidades tercerizadas del producto $i$ en el mes $t$. ${\quad\color{black}\leftarrow \text{\textbf{¡Nueva!}}}$
+\end{description}
+
+\subsection*{FUNCIÓN OBJETIVO}
+
+\[
+    \min \sum_{t\in T}\sum_{i\in I}\left(370x_{it}+540z_{it}\right)
+\]
+
+\textbf{sujeto a:}
+
+\setcounter{equation}{0} % <-- Reinicia el contador de ecuaciones a 0 (la primera será 1)
+\begin{align}
+    s_{it}
+    &=s_{i,t-1}+x_{it}+z_{it}-d_{it}
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    x_{it}
+    &=10y_{it}
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    0\leq y_{it}
+    &\leq 12
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    y_{it}
+    &\in\mathbb{Z}_{\geq 0}
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    \sum_{i\in I}s_{it}
+    &\leq 900
+    && \forall t\in T,
+    \\[4pt]
+    s_{it}
+    &\geq 0
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    s_{i0}
+    &=0
+    && \forall i\in I,
+    \\[4pt]
+    \sum_{i\in I}x_{it}
+    &\leq 300
+    && \forall t\in T,
+    \\[4pt]
+    \sum_{i\in I}z_{it}
+    &\leq 200
+    && \forall t\in T, 
+    \\[4pt]
+    z_{it}
+    &\geq 0
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    w_{it}
+    &\in \{0,1\}
+    && \forall i\in I,\;t\in T, \quad {\color{black}\leftarrow \text{\textbf{¡Nueva!}}}
+    \\[4pt]
+    20w_{it}
+    &\leq z_{it} \leq 200w_{it}
+    && \forall i\in I,\;t\in T. \quad {\color{black}\leftarrow \text{\textbf{¡Nueva!}}}
+\end{align}
+
+\subsection*{SOLUCIÓN}
+
+El modelo fue implementado en ZIMPL y resuelto mediante SCIP. La incorporación del lote mínimo en la tercerización no modificó el costo óptimo encontrado. SCIP encontró una solución óptima con una brecha de optimalidad del $0\%$ y un costo total de:
+
+\[
+    Z^*=\$\,3.128.900.
+\]
+
+En la solución óptima se fabrican internamente 6.530 unidades y se tercerizan 1.320 unidades. De este modo, la producción total es de 7.850 unidades y se satisface completamente la demanda. La distribución por producto fue modificada respecto al problema anterior y es la siguiente:
+
+\begin{center}
+\begin{tabular}{c|r|r|r}
+    \textbf{Producto} & \textbf{Producción propia} & \textbf{Tercerización} & \textbf{Total} \\
+    \hline
+    A & 1.640 & 210 & 1.850 \\
+    B & 1.790 & 490 & 2.280 \\
+    C & 770 & 160 & 930 \\
+    D & 910 & 230 & 1.140 \\
+    E & 1.420 & 230 & 1.650 \\
+    \hline
+    \textbf{Total} & \textbf{6.530} & \textbf{1.320} & \textbf{7.850}
+\end{tabular}
+\end{center}
+
+La distribución mostrada es una de las soluciones óptimas. El costo y el total tercerizado (1.320) son los mismos para todas. El costo de la solución puede verificarse de la siguiente manera:
+
+\[
+    6.530(370)+1.320(540)
+    =\$\,2.416.100+\$\,712.800
+    =\$\,3.128.900.
+\]
+
+El resultado anterior establece una cota inferior al óptimo del problema actual, ya que en este nuevo modelado el problema solo fue restringido. Por lo tanto, al obtener el mismo costo mínimo, se observa que es posible conseguir la optimalidad modificando solo nuestras cantidades producidas propias y tercerizadas. SCIP resolvió el modelo en $0{,}00$ segundos y certificó la optimalidad de la solución.
+
+\section{EJERCICIO 5 - CAPACIDAD MÍNIMA DEL DEPÓSITO}
+
+En este escenario se busca reducir el espacio disponible en el depósito. La pregunta es cuál es la mínima capacidad de almacenamiento que mantiene factible el problema. Se toma como base el modelo del Ejercicio 4, que acumula todas las restricciones de los ejercicios anteriores: límite de 300 unidades propias por mes, tercerización de hasta 200 unidades por mes y lote mínimo de 20 unidades tercerizadas.
+
+Una alternativa sería resolver el modelo repetidas veces con distintos valores de capacidad y acotar el mínimo mediante búsqueda binaria. Sin embargo, esto no es necesario: basta con transformar la capacidad del depósito en una variable de decisión y minimizarla. Definimos la variable continua:
+
+\begin{description}[leftmargin=2.5cm,style=nextline]
+    \item[$K$] Capacidad del depósito, en unidades.
+\end{description}
+
+La restricción de capacidad del depósito pasa a ser:
+
+\[
+    \sum_{i\in I}s_{it}\leq K
+    \qquad \forall t\in T,
+\]
+
+y la función objetivo pasa a ser la minimización de $K$. De esta manera, el solver encuentra en una única ejecución el menor valor de $K$ para el cual existe al menos una planificación factible.
+
+\subsection*{ETAPA 1: MÍNIMA CAPACIDAD DEL DEPÓSITO}
+
+\subsection*{CONJUNTOS}
+
+\[
+    I=\{A,B,C,D,E\},
+    \qquad
+    T=\{1,\ldots,24\},
+    \qquad
+    T_0=\{0,\ldots,24\}.
+\]
+
+\subsection*{PARÁMETROS}
+
+\begin{description}[leftmargin=2.5cm,style=nextline]
+    \item[$d_{it}$] Demanda del producto $i$ en el mes $t$.
+\end{description}
+
+Los costos unitarios $c$ y $a$ no intervienen en esta etapa, ya que no forman parte de la función objetivo.
+
+\subsection*{VARIABLES DE DECISIÓN}
+
+\begin{description}[leftmargin=2.5cm,style=nextline]
+    \item[$x_{it}$] Cantidad de unidades del producto $i$ fabricadas en el mes $t$.
+    \item[$s_{it}$] Stock del producto $i$ al final del mes $t$.
+    \item[$y_{it}$] Cantidad de lotes de 10 unidades del producto $i$ fabricados en el mes $t$.
+    \item[$z_{it}$] Cantidad de unidades tercerizadas del producto $i$ en el mes $t$.
+    \item[$w_{it}$] Si hay unidades tercerizadas del producto $i$ en el mes $t$.
+    \item[$K$] Capacidad del depósito. \quad {\color{black}$\leftarrow$ \textbf{¡Nueva!}}
+\end{description}
+
+\subsection*{FUNCIÓN OBJETIVO}
+
+\[
+    \min \quad K \quad{\color{black}\leftarrow \text{\textbf{¡Nueva!}}}
+\]
+
+\textbf{sujeto a:}
+
+\setcounter{equation}{0}
+\begin{align}
+    s_{it}
+    &=s_{i,t-1}+x_{it}+z_{it}-d_{it}
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    x_{it}
+    &=10y_{it}
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    0\leq y_{it}
+    &\leq 12
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    y_{it}
+    &\in\mathbb{Z}_{\geq 0}
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    \sum_{i\in I}s_{it}
+    &\leq K
+    && \forall t\in T, \quad {\color{black}\leftarrow \text{\textbf{¡Nueva!}}}
+    \\[4pt]
+    s_{it}
+    &\geq 0
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    s_{i0}
+    &=0
+    && \forall i\in I,
+    \\[4pt]
+    \sum_{i\in I}x_{it}
+    &\leq 300
+    && \forall t\in T,
+    \\[4pt]
+    \sum_{i\in I}z_{it}
+    &\leq 200
+    && \forall t\in T,
+    \\[4pt]
+    z_{it}
+    &\geq 0
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    w_{it}
+    &\in \{0,1\}
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    20w_{it}
+    &\leq z_{it} \leq 200w_{it}
+    && \forall i\in I,\;t\in T,
+    \\[4pt]
+    K
+    &\geq 0.
+    &&
+\end{align}
+
+\subsection*{SOLUCIÓN DE LA ETAPA 1}
+
+El modelo fue implementado en ZIMPL y resuelto mediante SCIP, que encontró una solución óptima con valor:
+
+\[
+    K^*=705\text{ unidades}.
+\]
+
+Como SCIP certificó la optimalidad de este valor, no existe ninguna planificación factible con un depósito de menor capacidad. Esto representa una reducción de 195 unidades ($21{,}7\%$) respecto de la capacidad original de 900 unidades.
+
+Sin embargo, el plan de producción devuelto en esta etapa no debe interpretarse como una planificación recomendada. Como la función objetivo solo minimiza $K$, el costo de producción no interviene y el solver devuelve cualquier plan compatible con un depósito de 705 unidades. En la solución obtenida se fabrican internamente 3.390 unidades y se tercerizan 4.460, con un costo de \$3.662.700, muy superior al de los ejercicios anteriores. Por este motivo se agrega una segunda etapa.
+
+\subsection*{ETAPA 2: COSTO MÍNIMO CON EL DEPÓSITO REDUCIDO}
+
+Una vez conocida la capacidad mínima, se vuelve a resolver el modelo del Ejercicio 4 con la función objetivo de costo original, reemplazando la capacidad del depósito de 900 por $K^*=705$:
+
+\[
+    \min \sum_{t\in T}\sum_{i\in I}\left(370x_{it}+540z_{it}\right)
+    \qquad \text{s.a. restricciones del Ejercicio 4 y} \qquad
+    \sum_{i\in I}s_{it}\leq 705 \quad \forall t\in T.
+\]
+
+De esta forma se busca la planificación más barata entre todas las que utilizan el depósito de capacidad mínima.
+
+\subsection*{SOLUCIÓN DE LA ETAPA 2}
+
+Con el depósito reducido el problema resulta considerablemente más difícil de resolver que el del Ejercicio 4. SCIP encontró la solución de costo \$3.169.300 en el primer segundo, pero la cota inferior permaneció en \$3.168.450 desde el nodo raíz y no logró mejorar la solución obtenida para cerrar el gap. 
+
+La ejecución se detuvo manualmente a los $600$ segundos, tras explorar alrededor de 1.658.000 nodos, con una brecha de optimalidad del $0{,}03\%$:
+
+\[
+    Z=\$\,3.169.300,
+    \qquad
+    \text{cota inferior}=\$\,3.168.450,
+    \qquad
+    \text{brecha}=0{,}03\%.
+\]
+
+Es decir, la solución obtenida está como máximo a \$850 del óptimo. En esta solución se fabrican internamente 6.340 unidades y se tercerizan 1.525. La distribución por producto es la siguiente:
+
+\begin{center}
+\begin{tabular}{c|r|r|r}
+    \textbf{Producto} & \textbf{Producción propia} & \textbf{Tercerización} & \textbf{Total} \\
+    \hline
+    A & 1.710 & 140 & 1.850 \\
+    B & 1.730 & 555 & 2.285 \\
+    C & 630 & 305 & 935 \\
+    D & 860 & 285 & 1.145 \\
+    E & 1.410 & 240 & 1.650 \\
+    \hline
+    \textbf{Total} & \textbf{6.340} & \textbf{1.525} & \textbf{7.865}
+\end{tabular}
+\end{center}
+
+El costo de la solución puede verificarse de la siguiente manera:
+
+\[
+    6.340(370)+1.525(540)
+    =\$\,2.345.800+\$\,823.500
+    =\$\,3.169.300.
+\]
+
+La producción total (7.865 unidades) supera en 15 unidades a la demanda total, quedando 5 unidades en stock de los productos B, C y D al final del horizonte. Esto se debe a que la producción propia se realiza en lotes de 10 unidades, mientras que algunas demandas acumuladas terminan en 5. El stock total alcanza la nueva capacidad máxima de 705 unidades en los meses 5, 6 y 18 (mayo y junio de 2027, junio de 2028).
+
+\subsection*{COMPARACIÓN CON EL EJERCICIO 4}
+
+\begin{center}
+\begin{tabular}{l|r|r|r}
+    & \textbf{Ejercicio 4} & \textbf{Mejor solución 5b} & \textbf{Diferencia} \\
+    \hline
+    Capacidad del depósito & 900 & 705 & $-195$ \\
+    Producción propia & 6.530 & 6.340 & $-190$ \\
+    Tercerización & 1.320 & 1.525 & $+205$ \\
+    Costo total & \$3.128.900 & \$3.169.300 & $+\$40.400$ \\
+\end{tabular}
+\end{center}
+
+En la mejor solución encontrada, reducir el depósito en 195 unidades incrementa el costo total en \$40.400 ($+1{,}3\%$) a lo largo de los 24 meses. Dado que la brecha de optimalidad es del $0{,}03\%$, el costo mínimo verdadero se encuentra entre \$3.168.450 y \$3.169.300; por lo tanto, el incremento respecto del Ejercicio 4 se encuentra entre \$39.550 y \$40.400. Con menos espacio disponible, la fábrica puede anticipar menos producción propia en los meses de baja demanda para cubrir los picos de julio y agosto y debe reemplazar parte de ella por tercerización, que es \$170 más cara por unidad. Desde el punto de vista del negocio, este intervalo debe compararse con el ahorro asociado al espacio liberado.
+
+Finalmente, la comparación entre las dos etapas justifica el enfoque utilizado: con la misma capacidad de 705 unidades, el plan de la etapa 1 cuesta \$3.662.700, mientras que el de la etapa 2 cuesta \$3.169.300, casi \$500.000 menos.
+
+\section{ARCHIVOS ENTREGADOS Y EJECUCIÓN}
+
+Junto con este informe se entregan los siguientes archivos:
+
+\begin{description}[leftmargin=4.2cm,style=nextline]
+    \item[\texttt{demanda.csv}] Datos de demanda, con columnas \texttt{producto}, \texttt{mes} y \texttt{demanda}. Es leído por todos los modelos.
+    \item[\texttt{modelo\_ej1.zpl}] Modelo del Ejercicio 1.
+    \item[\texttt{modelo\_ej2.zpl}] Modelo del Ejercicio 2 (infactible).
+    \item[\texttt{modelo\_ej3.zpl}] Modelo del Ejercicio 3.
+    \item[\texttt{modelo\_ej4.zpl}] Modelo del Ejercicio 4.
+    \item[\texttt{modelo\_ej5.zpl}] Ejercicio 5, etapa 1: minimización de la capacidad del depósito.
+    \item[\texttt{modelo\_ej5b.zpl}] Ejercicio 5, etapa 2: minimización del costo con el depósito de 705 unidades.
+    \item[\texttt{modelo\_ejX.sol}] Soluciones devueltas por SCIP para cada modelo.
+    \item[\texttt{solucion\_csv.py}] Script de Python que convierte un archivo \texttt{.sol} en tablas por producto y mes.
+    \item[\texttt{modelo\_ejX/}] Carpetas con las tablas generadas por el script para los ejercicios con solución (1, 3, 4 y 5b): \texttt{produccion\_propia.csv}, \texttt{produccion\_tercerizada.csv}, \texttt{produccion\_total.csv} y \texttt{stock.csv}. También, contiene los archivos ZPL y SOL respectivos a cada modelo.
+\end{description}
+
+\subsection*{REQUISITOS}
+
+Para ejecutar los modelos se requiere el \textit{SCIP Optimization Suite}, que incluye SCIP y ZIMPL, y para generar las tablas, Python 3 sin librerías adicionales. El archivo \texttt{demanda.csv} debe encontrarse en el directorio abuelo de los archivos \texttt{.zpl}.
+
+\subsection*{RESOLUCIÓN DE UN MODELO}
+
+Para cargar un modelo en SCIP, se ejecuta \verb|read <PATH ARCHIVO ZPL>| y se ejecutan los comandos de optimización y escritura. Por ejemplo, para el Ejercicio 4:
+
+\begin{verbatim}
+    scip
+    SCIP> read "C:\Users\timod\tp2_acn\modelo_ej4\modelo_ej4.zpl"
+    SCIP> optimize
+    SCIP> display statistics
+    SCIP> write solution "C:\Users\timod\tp2_acn\modelo_ej4\modelo_ej4.sol"
+    SCIP> quit
+\end{verbatim}
+
+El comando \texttt{optimize} informa el estado de la solución y el valor de la función objetivo, y \texttt{write solution} guarda los valores de las variables no nulas en el archivo \texttt{.sol}. Alternativamente, \texttt{scip -f modelo\_ej4.zpl} lee y resuelve el modelo en un solo paso si se ejecuta desde el directorio donde se encuentra el modelo.
+
+Como se explicó en el Ejercicio 5, el modelo \texttt{modelo\_ej5b.zpl} no cierra la brecha de optimalidad en un tiempo razonable. Para que la ejecución termine sola, se recomienda fijar un límite de tiempo de ejecución (por ejemplo, en 600 segundos):
+
+\begin{verbatim}
+    SCIP> read "C:\Users\timod\tp2_acn\modelo_ej4\modelo_ej5b.zpl"
+    SCIP> set limits time 600
+    SCIP> optimize
+\end{verbatim}
+
+\subsection*{GENERACIÓN DE TABLAS}
+
+Una vez obtenido el archivo \texttt{.sol}, las tablas se generan con:
+
+\begin{verbatim}
+    python3 solucion_csv.py modelo_ej4/modelo_ej4.sol
+\end{verbatim}
+
+El script crea una carpeta con el mismo nombre que el archivo de solución (en este caso \texttt{modelo\_ej4/}) con las cuatro tablas en formato CSV, con una fila por mes y una columna por producto. Los valores se redondean al entero más cercano para eliminar los errores numéricos de punto flotante del solver (por ejemplo, $0{,}999999$ en lugar de $1$).
+
+\section{CONCLUSIONES}
+
+La siguiente tabla resume los resultados obtenidos en cada escenario:
+
+\begin{center}
+\begin{tabular}{l|l|r}
+    \textbf{Escenario} & \textbf{Resultado} & \textbf{Costo total} \\
+    \hline
+    1. Modelo base & Óptimo & \$2.904.500 \\
+    2. Límite de 300 unidades/mes & Infactible & -- \\
+    3. Tercerización de hasta 200 unidades/mes & Óptimo & \$3.128.900 \\
+    4. Lote mínimo de 20 unidades tercerizadas & Óptimo & \$3.128.900 \\
+    5a. Capacidad mínima del depósito & Óptimo: $K^*=705$ & -- \\
+    5b. Costo con $K=705$ & Mejor solución; brecha $0{,}03\%$ & \$3.169.300 \\
+\end{tabular}
+\end{center}
+
+En el escenario base, al no existir costos de almacenamiento y ser el costo unitario idéntico para todos los productos y meses, el costo óptimo coincide con el de producir exactamente la demanda total. El problema consiste, en la práctica, en encontrar una planificación factible.
+
+La restricción más determinante es el límite de producción propia de 300 unidades mensuales. Como la demanda total (7.850 unidades) supera la capacidad total del horizonte (7.200 unidades), el problema se vuelve infactible sin una fuente adicional de abastecimiento. La tercerización resuelve esta situación con un sobrecosto de \$224.400 ($+7{,}7\%$) respecto del escenario base. Además, la cantidad tercerizada (1.320 unidades) es muy superior al faltante global de 650 unidades, debido a la fuerte estacionalidad de la demanda y a la capacidad limitada del depósito para anticipar producción.
+
+La exigencia de un lote mínimo de 20 unidades tercerizadas no modificó el costo óptimo porque existen soluciones óptimas del Ejercicio 3 que ya cumplen esa condición. La capacidad mínima del depósito quedó demostrada exactamente en 705 unidades. Para esa capacidad, la mejor solución encontrada terceriza 205 unidades adicionales y presenta un costo \$40.400 superior al del Ejercicio 4, con una brecha de optimalidad del $0{,}03\%$. En consecuencia, esos valores describen la mejor solución hallada, pero no un costo óptimo certificado. Este análisis permite aproximar el valor del espacio de almacenamiento y compararlo con el ahorro que generaría un depósito más chico.
+
+Desde el punto de vista metodológico, el trabajo muestra la flexibilidad de la programación lineal entera mixta. Las nuevas condiciones operativas pueden incorporarse agregando variables y restricciones al modelo, como las variables binarias para el lote mínimo de tercerización. También pueden responderse preguntas de diseño, como la capacidad mínima del depósito, transformando un parámetro en una variable de decisión, sin necesidad de búsquedas manuales.
+
+Por último, el modelo presenta simplificaciones que convendría revisar en una aplicación real. No considera costos de almacenamiento, que en la práctica incentivarían a producir lo más cerca posible del momento de la demanda. Además, supone una demanda conocida con certeza, cuando en realidad se trata de una estimación sujeta a error, que suele requerir el uso de stock de seguridad.
+
+\end{document}
+
